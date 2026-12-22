@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>html,body{margin:0;padding:0;background:#0b0d13}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="640" height="360"></canvas>
+<script>
+(function () {
+  var W = 640, H = 360;
+  var c = document.getElementById('c'), ctx = c.getContext('2d');
+
+  // Фон
+  var bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#12151f');
+  bg.addColorStop(0.55, '#0b0d13');
+  bg.addColorStop(1, '#0d1020');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Свечение справа
+  var glow = ctx.createRadialGradient(520, 150, 10, 520, 150, 260);
+  glow.addColorStop(0, 'rgba(124,92,255,0.30)');
+  glow.addColorStop(1, 'rgba(124,92,255,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  /* ---------- Превью-кадр (справа) ---------- */
+  var px = 372, py = 54, pw = 228, ph = 128;
+  ctx.save();
+  ctx.shadowColor = 'rgba(124,92,255,0.45)';
+  ctx.shadowBlur = 26;
+  ctx.fillStyle = '#171b28';
+  ctx.beginPath();
+  ctx.roundRect ? ctx.roundRect(px, py, pw, ph, 14) : ctx.rect(px, py, pw, ph);
+  ctx.fill();
+  ctx.restore();
+
+  // Кадр внутри превью: градиент + полоса
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect ? ctx.roundRect(px + 6, py + 6, pw - 12, ph - 12, 10) : ctx.rect(px + 6, py + 6, pw - 12, ph - 12);
+  ctx.clip();
+  var frame = ctx.createLinearGradient(px, py, px + pw, py + ph);
+  frame.addColorStop(0, '#2b2159');
+  frame.addColorStop(0.6, '#1a2340');
+  frame.addColorStop(1, '#0e2a3a');
+  ctx.fillStyle = frame;
+  ctx.fillRect(px, py, pw, ph);
+
+  // Кинолента сверху
+  ctx.fillStyle = 'rgba(255,255,255,0.10)';
+  for (var i = 0; i < 14; i++) ctx.fillRect(px + 8 + i * 15, py + 10, 9, 7);
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  for (var j = 0; j < 14; j++) ctx.fillRect(px + 8 + j * 15, py + ph - 17, 9, 7);
+
+  // Кнопка play
+  ctx.beginPath();
+  ctx.arc(px + pw / 2, py + ph / 2, 26, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(124,92,255,0.92)';
+  ctx.shadowColor = 'rgba(124,92,255,0.85)';
+  ctx.shadowBlur = 20;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.beginPath();
+  ctx.moveTo(px + pw / 2 - 7, py + ph / 2 - 11);
+  ctx.lineTo(px + pw / 2 + 13, py + ph / 2);
+  ctx.lineTo(px + pw / 2 - 7, py + ph / 2 + 11);
+  ctx.closePath();
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  ctx.restore();
+
+  /* ---------- Таймлайн (снизу) ---------- */
+  var ty = 236, th = 62;
+  ctx.fillStyle = '#12151f';
+  ctx.fillRect(40, ty, W - 80, th);
+  ctx.strokeStyle = '#242a3a';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(40.5, ty + 0.5, W - 81, th - 1);
+
+  // Дорожки
+  var tracks = [
+    { y: ty + 12, color: '#7c5cff', w: 210, label: '🎬' },
+    { y: ty + 30, color: '#22d3ee', w: 300, label: '🎵' },
+    { y: ty + 48, color: '#3ddc97', w: 150, label: '💬' }
+  ];
+  tracks.forEach(function (t) {
+    ctx.fillStyle = 'rgba(255,255,255,0.05)';
+    ctx.fillRect(48, t.y, W - 96, 12);
+    ctx.fillStyle = t.color;
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(48, t.y, t.w, 12, 4) : ctx.rect(48, t.y, t.w, 12);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+
+  // Курсор
+  ctx.fillStyle = '#22d3ee';
+  ctx.fillRect(214, ty + 4, 2, th - 8);
+
+  /* ---------- Заголовок ---------- */
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#e8ecf5';
+  ctx.font = '800 54px "Segoe UI",system-ui,sans-serif';
+  ctx.fillText('VibeCut', 42, 96);
+
+  var grad = ctx.createLinearGradient(42, 0, 260, 0);
+  grad.addColorStop(0, '#7c5cff');
+  grad.addColorStop(1, '#22d3ee');
+  ctx.fillStyle = grad;
+  ctx.fillRect(42, 112, 190, 5);
+
+  ctx.fillStyle = '#8b93a7';
+  ctx.font = '600 17px "Segoe UI",system-ui,sans-serif';
+  ctx.fillText('Офлайн-видеоредактор', 42, 146);
+
+  // Фишки
+  var chips = [
+    { t: '🎞 Таймлайн', x: 42 },
+    { t: '🎬 Экспорт', x: 152 },
+    { t: '💬 Субтитры', x: 258 }
+  ];
+  chips.forEach(function (ch) {
+    ctx.font = '600 13px "Segoe UI",system-ui,sans-serif';
+    var w = ctx.measureText(ch.t).width + 24;
+    ctx.fillStyle = 'rgba(124,92,255,0.16)';
+    ctx.strokeStyle = 'rgba(124,92,255,0.45)';
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(ch.x, 166, w, 30, 15) : ctx.rect(ch.x, 166, w, 30);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#cfc8ff';
+    ctx.fillText(ch.t, ch.x + 12, 186);
+  });
+
+  // Бейдж OFFLINE
+  ctx.font = '700 11px "Segoe UI",system-ui,sans-serif';
+  var bw = ctx.measureText('OFFLINE').width + 22;
+  ctx.fillStyle = 'rgba(34,211,238,0.14)';
+  ctx.strokeStyle = 'rgba(34,211,238,0.4)';
+  ctx.beginPath();
+  ctx.roundRect ? ctx.roundRect(W - 40 - bw, 40, bw, 24, 12) : ctx.rect(W - 40 - bw, 40, bw, 24);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#8ff8ff';
+  ctx.fillText('OFFLINE', W - 40 - bw + 11, 56);
+})();
+</script>
+</body>
+</html>
