@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="color-scheme" content="dark">
+  <title>VibeCut — офлайн-видеоредактор</title>
+  <meta name="theme-color" content="#12151f">
+  <link rel="icon" href="data:,">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand" title="VibeCut — офлайн-видеоредактор">
+        <span class="brand-logo"><span class="brand-mark"></span></span>
+        <span class="brand-name">VibeCut</span>
+        <span class="brand-badge">OFFLINE</span>
+      </div>
+      <input id="projectName" class="project-name" type="text" value="Новый проект" maxlength="80" aria-label="Название проекта" spellcheck="false">
+      <div class="top-actions">
+        <button class="btn ghost" id="newBtn" title="Создать пустой проект">
+          <span class="ic" data-icon="file-plus"></span><span class="btn-label">Новый</span>
+        </button>
+        <button class="btn ghost" id="openBtn" title="Открыть проект из файла .json">
+          <span class="ic" data-icon="folder-open"></span><span class="btn-label">Открыть</span>
+        </button>
+        <button class="btn ghost" id="saveBtn" title="Сохранить проект в файл (Ctrl+S)">
+          <span class="ic" data-icon="save"></span><span class="btn-label">Сохранить</span>
+        </button>
+        <span class="top-divider"></span>
+        <button class="btn icon-only" id="undoBtn" title="Отменить (Ctrl+Z)" disabled>
+          <span class="ic" data-icon="undo"></span>
+        </button>
+        <button class="btn icon-only" id="redoBtn" title="Повторить (Ctrl+Shift+Z)" disabled>
+          <span class="ic" data-icon="redo"></span>
+        </button>
+        <span class="top-spacer"></span>
+        <button class="btn ghost" id="helpBtn" title="Горячие клавиши и подсказки">
+          <span class="ic" data-icon="help"></span><span class="btn-label">Справка</span>
+        </button>
+        <button class="btn ghost" id="subsBtn" title="Редактор субтитров (SRT / VTT)">
+          <span class="ic" data-icon="captions"></span><span class="btn-label">Субтитры</span>
+        </button>
+        <button class="btn primary" id="exportBtn" title="Экспортировать видео">
+          <span class="ic" data-icon="download"></span><span class="btn-label">Экспорт</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel library" id="libraryPanel">
+        <div class="panel-head">
+          <h2>Медиа</h2>
+          <button class="btn small primary-ghost" id="importBtn" title="Импортировать видео, аудио или изображения">
+            <span class="ic" data-icon="plus"></span>Импорт
+          </button>
+        </div>
+        <div class="library-drop" id="libraryDrop">
+          <span class="ic" data-icon="upload"></span>
+          <div>
+            <strong>Перетащите файлы сюда</strong>
+            <span>видео, аудио, изображения</span>
+          </div>
+        </div>
+        <div class="asset-list" id="assetList"></div>
+        <div class="library-foot">
+          <button class="btn small ghost full" id="demoBtn" title="Создать демо-ролик из встроенных изображений и музыки">
+            <span class="ic" data-icon="sparkles"></span>Демо-проект
+          </button>
+        </div>
+      </aside>
+
+      <section class="center">
+        <div class="preview-wrap" id="previewWrap">
+          <div class="stage" id="stage">
+            <canvas id="previewCanvas"></canvas>
+            <div class="stage-empty" id="stageEmpty">
+              <span class="ic" data-icon="clapper"></span>
+              <strong>Таймлайн пуст</strong>
+              <span>Импортируйте медиа или нажмите «Демо-проект»</span>
+            </div>
+          </div>
+        </div>
+        <div class="transport" id="transport">
+          <div class="transport-left">
+            <button class="btn icon-only" id="toStartBtn" title="В начало (Home)"><span class="ic" data-icon="skip-back"></span></button>
+            <button class="btn icon-only" id="stepBackBtn" title="Предыдущий кадр (←)"><span class="ic" data-icon="chevron-left"></span></button>
+            <button class="btn icon-only play-btn" id="playBtn" title="Воспроизвести / Пауза (Space)"><span class="ic" data-icon="play"></span></button>
+            <button class="btn icon-only" id="stepFwdBtn" title="Следующий кадр (→)"><span class="ic" data-icon="chevron-right"></span></button>
+            <button class="btn icon-only" id="toEndBtn" title="В конец (End)"><span class="ic" data-icon="skip-forward"></span></button>
+          </div>
+          <div class="transport-time">
+            <span id="timeCurrent">00:00.00</span>
+            <span class="time-sep">/</span>
+            <span id="timeTotal" class="muted">00:00.00</span>
+          </div>
+          <div class="transport-right">
+            <span class="chip" id="resChip" title="Разрешение и FPS проекта">1280×720 · 30 fps</span>
+            <button class="btn icon-only" id="loopBtn" title="Зациклить воспроизведение"><span class="ic" data-icon="repeat"></span></button>
+            <button class="btn icon-only" id="frameShotBtn" title="Сохранить текущий кадр в PNG"><span class="ic" data-icon="camera"></span></button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel inspector" id="inspectorPanel">
+        <div class="panel-head">
+          <h2 id="inspectorTitle">Проект</h2>
+          <span class="panel-sub" id="inspectorSub"></span>
+        </div>
+        <div class="inspector-body" id="inspectorBody"></div>
+      </aside>
+    </main>
+
+    <section class="timeline" id="timeline">
+      <div class="tl-toolbar">
+        <div class="tl-tools">
+          <button class="btn small ghost" id="splitBtn" title="Разрезать клип в позиции курсора (S)">
+            <span class="ic" data-icon="scissors"></span>Разрезать
+          </button>
+          <button class="btn small ghost" id="deleteBtn" title="Удалить выбранные клипы (Delete)">
+            <span class="ic" data-icon="trash"></span>Удалить
+          </button>
+          <button class="btn small ghost" id="rippleBtn" title="Ripple delete — удалить и сдвинуть следующие клипы">
+            <span class="ic" data-icon="ripple"></span>Ripple
+          </button>
+          <button class="btn small ghost" id="duplicateBtn" title="Дублировать выбранные клипы (Ctrl+D)">
+            <span class="ic" data-icon="copy"></span>Дублировать
+          </button>
+          <span class="tl-divider"></span>
+          <button class="btn small ghost" id="textBtn" title="Добавить текстовый клип в позицию курсора (T)">
+            <span class="ic" data-icon="type"></span>Текст
+          </button>
+          <button class="btn small ghost" id="markerBtn" title="Добавить метку в позицию курсора (M)">
+            <span class="ic" data-icon="flag"></span>Метка
+          </button>
+          <span class="tl-divider"></span>
+          <button class="btn small icon-only toggle-btn" id="snapBtn" title="Магнитное притяжение к краям и курсору">
+            <span class="ic" data-icon="magnet"></span>
+          </button>
+        </div>
+        <div class="tl-zoom">
+          <button class="btn icon-only small" id="zoomOutBtn" title="Уменьшить масштаб таймлайна (−)"><span class="ic" data-icon="zoom-out"></span></button>
+          <input type="range" id="zoomRange" min="8" max="240" step="1" value="70" aria-label="Масштаб таймлайна">
+          <button class="btn icon-only small" id="zoomInBtn" title="Увеличить масштаб таймлайна (+)"><span class="ic" data-icon="zoom-in"></span></button>
+          <button class="btn small ghost" id="fitBtn" title="Показать весь проект">По ширине</button>
+        </div>
+      </div>
+      <div class="tl-body">
+        <div class="tl-headers">
+          <div class="tl-corner"><span>Дорожки</span></div>
+          <div id="tlHeaders"></div>
+        </div>
+        <div class="tl-scroll" id="tlScroll">
+          <div class="tl-content" id="tlContent">
+            <div class="tl-ruler" id="tlRuler"></div>
+            <div class="tl-lanes" id="tlLanes"></div>
+            <div class="tl-playhead" id="tlPlayhead"><div class="tl-playhead-grip"></div></div>
+            <div class="tl-snapline" id="tlSnapLine"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot" aria-live="polite"></div>
+
+  <input type="file" id="fileInput" multiple accept="video/*,audio/*,image/*,.mkv,.webm,.mp4,.mov,.mp3,.wav,.flac,.ogg,.aac,.m4a,.opus,.png,.jpg,.jpeg,.webp,.gif" hidden>
+  <input type="file" id="projectInput" accept=".json,.vibecut,application/json" hidden>
+
+  <script src="js/icons.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/telegram.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/actions.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/preview.js"></script>
+  <script src="js/timeline.js"></script>
+  <script src="js/library.js"></script>
+  <script src="js/inspector.js"></script>
+  <script src="js/subtitles.js"></script>
+  <script src="js/exporter.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
